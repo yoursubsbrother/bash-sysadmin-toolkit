@@ -63,3 +63,9 @@ Code is written and checked on the host. Scripts that delete logs or create and 
 4. Options: short options are read with `getopts`; long flags such as `--apply` are converted to short ones before `getopts` runs.
 5. Help: every tool has a `-h` option that prints usage and exits 0.
 6. Logging: all messages go through one shared `log` function in `lib/common.sh`, and passwords are never logged.
+
+## Why a shared library
+
+- All tools source `lib/common.sh` for logging, colors and safety checks, so each of those pieces exists in one place only.
+- A fix or improvement made there, such as a better log format, reaches every tool at once instead of being copied five times.
+- Copy-pasted code drifts apart: one script gets the fix, another keeps the bug, and nobody notices until it breaks.
