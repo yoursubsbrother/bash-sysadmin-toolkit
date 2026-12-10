@@ -28,3 +28,13 @@ Each entry has the problem, the cause and the fix.
 
 - Avoided before it happened, not seen: `ps ... | head -6` can be killed by SIGPIPE when `head` exits early, and with `set -o pipefail` plus `set -e` the whole script would stop (exit code 141).
 - Fix: use `awk 'NR<=6'` for the first lines, because awk reads all the input.
+
+## Touch then dd would have reset the test file dates
+
+- Avoided before it happened, not seen: the lab text sets a file's age with `touch -d` and then fills it with `dd`. `dd` rewrites the file, so its date becomes now and the test file is no longer old.
+- Fix: fill the files with `dd` first and set the dates with `touch -d` afterwards. `ls -l --time-style=long-iso` showed the right ages.
+
+## getopts cannot read long options
+
+- Avoided before it happened, not seen: `getopts` only knows single-letter options, so `--apply` would be rejected as an unknown option.
+- Fix: convert `--apply` and `--journal` to `-a` and `-j` in a small loop before `getopts` runs, the same way as `--help` becomes `-h`.
